@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>To My Bacchu ♾️</title>
+    <style>
+        /* 1. CORE THEME, STYLING & ATMOSPHERE */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Sacramento&family=Great+Vibes&display=swap');
+
+        :root {
+            --bg-dark: #050211;
+            --bg-light-dark: #120318;
+            --primary-pink: #ff2a5f;
+            --neon-purple: #9d4edd;
+            --accent-blue: #00f0ff;
+            --gold: #f39c12;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --neon-shadow: 0 0 15px rgba(255, 42, 95, 0.6);
+            --purple-glow: 0 0 15px rgba(157, 78, 221, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-dark);
+            color: #ffffff;
+            position: relative;
+        }
+
+        /* Background Canvas - pointer events disabled to prevent click swallowing */
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 3. MULTI-PAGE APPLICATION FRAMEWORK */
+        .page-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: auto;
+        }
+
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none; /* Display none default prevents overlapping layer blocks */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            opacity: 0;
+            transform: scale(0.95) translateY(10px);
+            filter: blur(10px);
+            transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), 
+                        transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), 
+                        filter 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            overflow-y: auto;
+            pointer-events: none;
+        }
+
+        /* Active Transition Overrides */
+        .page.active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            filter: blur(0px);
+            pointer-events: auto;
+        }
+
+        #page-0 {
+            display: flex;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            filter: blur(0px);
+            pointer-events: auto;
+            background: radial-gradient(circle at center, rgba(18, 3, 24, 0.8) 0%, var(--bg-dark) 100%);
+        }
+
+        /* Standardized Glassmorphic Panel Base style */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 35px;
+            text-align: center;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .romantic-heading {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.2rem;
+            color: var(--primary-pink);
+            text-shadow: var(--neon-shadow);
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .narrative-text {
+            font-size: 0.95rem;
+            color: #d1c7e0;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 300;
+        }
+
+        /* 4. BUTTONS & NEON INPUTS */
+        .action-btn {
+            background: linear-gradient(135deg, var(--primary-pink), var(--neon-purple));
+            color: #ffffff;
+            border: none;
+            padding: 15px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: var(--neon-shadow);
+            letter-spacing: 1px;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0 25px rgba(255, 42, 95, 0.9);
+        }
+
+        .action-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Audio HUD control button */
+        #global-audio-pill {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 100;
+            background: rgba(18, 3, 24, 0.7);
+            border: 1px solid var(--glass-border);
+            padding: 10px 18px;
+            border-radius: 30px;
+            display: none; /* Shows on Stage 1 verification */
+            align-items: center;
+            gap: 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: var(--purple-glow);
+            transition: all 0.3s ease;
+        }
+
+        .soundwave-bar {
+            width: 3px;
+            height: 14px;
+            background-color: var(--primary-pink);
+            animation: moveSoundwave 0.8s ease-in-out infinite alternate;
+            transform-origin: bottom;
+        }
+
+        .soundwave-bar:nth-child(2) { animation-delay: 0.2s; }
+        .soundwave-bar:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes moveSoundwave {
+            0% { transform: scaleY(0.2); }
+            100% { transform: scaleY(1.1); }
+        }
+
+        /* --- STAGE 0: LANDING PAGE --- */
+        .glowing-cosmic-heart {
+            font-size: 6.5rem;
+            cursor: pointer;
+            position: relative;
+            z-index: 10;
+            animation: cosmicBeat 1.4s infinite alternate cubic-bezier(0.25, 0.8, 0.25, 1);
+            filter: drop-shadow(0 0 20px var(--primary-pink)) drop-shadow(0 0 40px var(--neon-purple));
+            transition: transform 0.3s ease;
+        }
+
+        .glowing-cosmic-heart:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes cosmicBeat {
+            0% { transform: scale(1); filter: drop-shadow(0 0 15px var(--primary-pink)) drop-shadow(0 0 30px var(--neon-purple)); }
+            100% { transform: scale(1.15); filter: drop-shadow(0 0 35px var(--primary-pink)) drop-shadow(0 0 60px var(--neon-purple)); }
+        }
+
+        .whisper-label {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 2px;
+            margin-top: 30px;
+            text-transform: uppercase;
+            font-weight: 300;
+            animation: breatheAnimation 2.5s infinite alternate ease-in-out;
+        }
+
+        @keyframes breatheAnimation {
+            0% { opacity: 0.3; transform: scale(0.98); }
+            100% { opacity: 0.9; transform: scale(1.02); }
+        }
+
+        /* --- STAGE 1: PNEUMATIC VAULT SLIDING GATES --- */
+        .vault-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .vault-door {
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, #100a20 0%, #050211 100%);
+            border-right: 1px solid rgba(157, 78, 221, 0.3);
+            position: absolute;
+            top: 0;
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        .vault-door-left {
+            left: 0;
+            justify-content: flex-end;
+            box-shadow: inset -30px 0 60px rgba(0, 0, 0, 0.8), 10px 0 30px rgba(0,0,0,0.5);
+        }
+
+        .vault-door-right {
+            right: 0;
+            left: 50%;
+            justify-content: flex-start;
+            border-left: 1px solid rgba(157, 78, 221, 0.3);
+            border-right: none;
+            box-shadow: inset 30px 0 60px rgba(0, 0, 0, 0.8), -10px 0 30px rgba(0,0,0,0.5);
+        }
+
+        /* Sliding Open class */
+        .vault-container.open .vault-door-left {
+            transform: translateX(-100%);
+        }
+
+        .vault-container.open .vault-door-right {
+            transform: translateX(100%);
+        }
+
+        /* Vault Lock Screen UI Placement */
+        .vault-lock-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 55;
+            width: 100%;
+            max-width: 440px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: auto; /* Required to click buttons */
+        }
+
+        .vault-container.open .vault-lock-screen {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.85);
+            pointer-events: none;
+        }
+
+        .spinning-ring {
+            width: 150px;
+            height: 150px;
+            border: 2px dashed var(--primary-pink);
+            border-radius: 50%;
+            margin: 0 auto 24px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spinRing 12s linear infinite;
+            box-shadow: var(--neon-shadow);
+        }
+
+        @keyframes spinRing {
+            100% { transform: rotate(360deg); }
+        }
+
+        .verification-avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: #25123d;
+            border: 2px solid var(--neon-purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            animation: unspinRing 12s linear infinite reverse;
+            box-shadow: inset 0 0 20px rgba(157, 78, 221, 0.4);
+        }
+
+        @keyframes unspinRing {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Passcode Date Dial selectors */
+        .date-dial-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 28px;
+        }
+
+        .dial-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dial-label {
+            font-size: 0.7rem;
+            color: #b0a9c1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .dial-input-wrapper {
+            display: flex;
+            align-items: center;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 4px;
+        }
+
+        .dial-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            transition: background 0.2s;
+        }
+
+        .dial-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .dial-val {
+            font-size: 1.6rem;
+            font-weight: 600;
+            width: 48px;
+            text-align: center;
+            color: var(--accent-blue);
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+        }
+
+        /* --- STAGE 2: MEMORY CATCH GAME --- */
+        .game-arena {
+            width: 100%;
+            height: 350px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: inset 0 0 25px rgba(0,0,0,0.7);
+            touch-action: none;
+        }
+
+        .falling-token {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(255, 42, 95, 0.9), rgba(157, 78, 221, 0.9));
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 24px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            touch-action: manipulation;
+        }
+
+        .progress-bar-wrapper {
+            width: 100%;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-pink), var(--neon-purple), var(--accent-blue));
+            border-radius: 10px;
+            transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 0 10px var(--primary-pink);
+        }
+
+        /* --- STAGE 3: SYMPHONY OF US (SCRATCH CARDS) --- */
+        .scratch-deck {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+            width: 100%;
+        }
+
+        @media (max-width: 480px) {
+            .scratch-deck {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+
+        .scratch-card {
+            aspect-ratio: 3/4;
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #0f071e;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .scratch-underlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 400;
+            line-height: 1.4;
+            color: #ebdff2;
+        }
+
+        .scratch-underlay span {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .scratch-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            touch-action: none;
+            z-index: 2;
+        }
+
+        /* --- STAGE 4: THE DILEMMA --- */
+        .pulsing-heart-accent {
+            font-size: 4.5rem;
+            animation: pulseSlow 1s infinite alternate ease-in-out;
+            margin-bottom: 15px;
+            display: inline-block;
+            filter: drop-shadow(0 0 10px var(--primary-pink));
+        }
+
+        @keyframes pulseSlow {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.12); }
+        }
+
+        .dilemma-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            position: relative;
+            height: 55px;
+            width: 100%;
+            margin-top: 25px;
+        }
+
+        .decision-btn {
+            padding: 14px 28px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #btn-yes {
+            background: var(--primary-pink);
+            color: #ffffff;
+            box-shadow: var(--neon-shadow);
+            z-index: 5;
+        }
+
+        #btn-no {
+            background: #231235;
+            color: #b0a9c1;
+            border: 1px solid var(--glass-border);
+            position: absolute;
+            /* Explicitly define initial offsets to allow absolute animations */
+            top: 0;
+            left: 55%; 
+            z-index: 10;
+        }
+
+        .ripple-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        /* --- STAGE 5: UNBOXING & LETTER SCROLL --- */
+        .box-tap-wrapper {
+            perspective: 1000px;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+
+        .giftbox-visual {
+            width: 120px;
+            height: 120px;
+            background: #83122c;
+            border-radius: 12px;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            animation: floatUpDown 2s infinite alternate ease-in-out;
+        }
+
+        @keyframes floatUpDown {
+            0% { transform: translateY(0px) rotateY(0deg); }
+            100% { transform: translateY(-10px) rotateY(10deg); }
+        }
+
+        .giftbox-visual::before { /* Ribbon H */
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 24px;
+            background: var(--primary-pink);
+            transform: translateY(-50%);
+            box-shadow: 0 0 8px var(--primary-pink);
+        }
+
+        .giftbox-visual::after { /* Ribbon V */
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 24px;
+            height: 100%;
+            background: var(--primary-pink);
+            transform: translateX(-50%);
+            box-shadow: 0 0 8px var(--primary-pink);
+        }
+
+        /* Scroll paper design */
+        .scroll-panel {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            max-height: 75vh;
+            background: linear-gradient(180deg, #1b0f27 0%, #0d0615 100%);
+            border: 2px solid var(--primary-pink);
+            border-radius: 24px;
+            padding: 30px;
+            overflow-y: auto;
+            text-align: left;
+            box-shadow: 0 0 35px rgba(255, 42, 95, 0.4);
+            animation: scrollReveal 1.2s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        @keyframes scrollReveal {
+            0% { transform: scaleY(0); opacity: 0; transform-origin: top; }
+            100% { transform: scaleY(1); opacity: 1; transform-origin: top; }
+        }
+
+        .scroll-content {
+            font-size: 0.92rem;
+            line-height: 1.75;
+            color: #ebdff2;
+            font-weight: 300;
+        }
+
+        .scroll-content p {
+            margin-bottom: 16px;
+        }
+
+        .neon-signature {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: #00f0ff;
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+            text-align: right;
+            margin-top: 24px;
+        }
+
+        /* --- STAGE 6: THE INFINITE TRACKER DASHBOARD --- */
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            max-width: 750px;
+        }
+
+        .tracker-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Custom Evolving Ticker Typography */
+        .live-digital-ticker {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 500px) {
+            .live-digital-ticker {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .ticker-block {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .ticker-block-val {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary-pink);
+            text-shadow: 0 0 8px rgba(255, 42, 95, 0.3);
+        }
+
+        .ticker-block-val.high-res {
+            color: var(--accent-blue);
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+
+        .ticker-block-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #a49cb5;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* Roadmap strip timeline */
+        .roadmap-strip {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding: 10px 0;
+            scrollbar-width: none;
+        }
+
+        .roadmap-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .roadmap-node {
+            flex: 0 0 130px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .roadmap-node.achieved {
+            border-color: #00ffcc;
+            background: rgba(0, 255, 204, 0.04);
+        }
+
+        .roadmap-node.ongoing {
+            border-color: var(--primary-pink);
+            background: rgba(255, 42, 95, 0.04);
+        }
+
+        .node-badge {
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 6px;
+        }
+
+        .achieved .node-badge { background: #00ffcc; color: #002211; }
+        .ongoing .node-badge { background: var(--primary-pink); color: #ffffff; }
+        .upcoming .node-badge { background: rgba(255,255,255,0.1); color: #b0a9c1; }
+
+        /* Dynamic commentary panel */
+        .evolution-commentary {
+            border-left: 3px solid var(--neon-purple);
+            background: rgba(157, 78, 221, 0.05);
+            padding: 16px;
+            border-radius: 0 14px 14px 0;
+            text-align: left;
+        }
+
+        .evolution-header {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        /* Golden Override Class for Milestone 1-Year celebration */
+        .dashboard-container.golden-epoch .tracker-card {
+            border-color: var(--gold) !important;
+            background: rgba(243, 156, 18, 0.05) !important;
+            box-shadow: 0 15px 35px rgba(243, 156, 18, 0.25) !important;
+        }
+
+        .dashboard-container.golden-epoch .ticker-block-val {
+            color: var(--gold) !important;
+            text-shadow: 0 0 10px rgba(243, 156, 18, 0.6) !important;
+        }
+
+        .dashboard-container.golden-epoch .romantic-heading {
+            color: var(--gold) !important;
+            text-shadow: 0 0 15px rgba(243, 156, 18, 0.5) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas layer for background particles - pointer events disabled -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Global Sound system Pill HUD widget -->
+    <div id="global-audio-pill" onclick="handleAudioPillClick()">
+        <span id="audio-pill-text">Ambient Music Playing</span>
+        <div class="music-bar-container" style="display: flex; align-items: flex-end; gap: 2px;">
+            <div id="wave-b1" class="soundwave-bar"></div>
+            <div id="wave-b2" class="soundwave-bar"></div>
+            <div id="wave-b3" class="soundwave-bar"></div>
+        </div>
+    </div>
+
+    <!-- Application sequential pages wrapper -->
+    <div class="page-container">
+
+        <!-- STAGE 0: BREATHTAKING LANDING PAGE -->
+        <section id="page-0" class="page active">
+            <div class="glowing-cosmic-heart" onclick="exitLandingScreen()">💖</div>
+            <div class="whisper-label">Tap my heart to unlock our 3rd chapter...</div>
+        </section>
+
+        <!-- STAGE 1: VAULT LOCK SYSTEM (REVEALED IN DOOR FRAME) -->
+        <section id="page-1" class="page">
+            <div class="vault-container" id="pneumatic-vault">
+                <div class="vault-door vault-door-left"></div>
+                <div class="vault-door vault-door-right"></div>
+                
+                <div class="vault-lock-screen" id="vault-lock-ui">
+                    <div class="spinning-ring">
+                        <div class="verification-avatar" id="avatar-visual">🌸</div>
+                    </div>
+
+                    <div class="date-dial-container">
+                        <div class="dial-box">
+                            <div class="dial-label">Month</div>
+                            <div class="dial-input-wrapper">
+                                <button class="dial-btn" onclick="spinDateDial('month', 1)">▲</button>
+                                <span class="dial-val" id="dial-month">01</span>
+                                <button class="dial-btn" onclick="spinDateDial('month', -1)">▼</button>
+                            </div>
+                        </div>
+                        <div class="dial-box">
+                            <div class="dial-label">Day</div>
+                            <div class="dial-input-wrapper">
+                                <button class="dial-btn" onclick="spinDateDial('day', 1)">▲</button>
+                                <span class="dial-val" id="dial-day">01</span>
+                                <button class="dial-btn" onclick="spinDateDial('day', -1)">▼</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="action-btn" onclick="evaluateCombinationLock()">Authenticate Signature</button>
+                    <div id="vault-err-label" style="font-size: 0.8rem; color: #ff3838; min-height: 20px; margin-top: 15px; font-weight: 500;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 2: MEMORY CATCH GAME -->
+        <section id="page-2" class="page">
+            <div class="glass-card">
+                <h1 class="romantic-heading">Let's gather our magic, bacchu...</h1>
+                <p class="narrative-text" style="margin-bottom: 12px;">Catch our core memories as they drift across the twilight sky before they fade away...</p>
+                
+                <div class="game-arena" id="arena-box"></div>
+
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar-fill" id="arena-progress-fill"></div>
+                </div>
+                <div style="font-size: 0.8rem; color: #b0a9c1; text-align: right;" id="arena-status-label">Memory Core Connected: 0%</div>
+            </div>
+        </section>
+
+        <!-- STAGE 3: SYMPHONY OF US (SCRATCH CARDS) -->
+        <section id="page-3" class="page">
+            <div class="glass-card" style="max-width: 580px;">
+                <h1 class="romantic-heading">Symphony of Us</h1>
+                <p class="narrative-text">Use your touch to sweep away the protective gold foil and lay bare our deepest moments.</p>
+
+                <div class="scratch-deck">
+                    <div class="scratch-card" id="card-sc1">
+                        <div class="scratch-underlay">
+                            <span>🛕</span>
+                            The Mandir Space where our souls hugged...
+                        </div>
+                        <canvas class="scratch-canvas" id="canvas-card1"></canvas>
+                    </div>
+
+                    <div class="scratch-card" id="card-sc2">
+                        <div class="scratch-underlay">
+                            <span>🏠</span>
+                            The drop-dead pretty girl of my housewarming night...
+                        </div>
+                        <canvas class="scratch-canvas" id="canvas-card2"></canvas>
+                    </div>
+
+                    <div class="scratch-card" id="card-sc3">
+                        <div class="scratch-underlay">
+                            <span>💋</span>
+                            The intense first kiss that made me yours hamesha...
+                        </div>
+                        <canvas class="scratch-canvas" id="canvas-card3"></canvas>
+                    </div>
+                </div>
+
+                <button class="btn action-btn" id="scratch-continue-btn" style="display: none;" onclick="goToPage(4)">Continue Our Journey</button>
+            </div>
+        </section>
+
+        <!-- STAGE 4: PLAYFUL YES/NO DILEMMA -->
+        <section id="page-4" class="page" style="position: relative;">
+            <canvas class="ripple-canvas" id="canvas-ripple"></canvas>
+            <div class="glass-card" style="z-index: 10;">
+                <span class="pulsing-heart-accent">💖</span>
+                <h1 class="romantic-heading" style="font-size: 2.2rem; line-height: 1.3;">A Promise to Hold</h1>
+                <p class="narrative-text" style="font-size: 0.95rem;">
+                    These 3 months have shown me that no storm can ever break us. Will you promise to hold my hand tightly through everything else life throws at us, pyara bacchu?
+                </p>
+
+                <div class="dilemma-group" id="dilemma-zone">
+                    <button class="decision-btn" id="btn-yes" onclick="triggerYesChoice(event)">Yes, I Promise</button>
+                    <button class="decision-btn" id="btn-no" onmouseenter="teleportNoButton()" ontouchstart="teleportNoButton(event)">No</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 5: UNBOXING & LETTER SCROLL -->
+        <section id="page-5" class="page">
+            <div id="unboxing-panel-box" style="text-align: center;">
+                <h1 class="romantic-heading">A Gift For You...</h1>
+                <p class="narrative-text">Tap our crimson ribbon box below to unroll our complete three-month chapter scroll.</p>
+                <div class="box-tap-wrapper" onclick="performDigitalUnboxing()">
+                    <div class="giftbox-visual"></div>
+                </div>
+            </div>
+
+            <div class="scroll-panel" id="masterpiece-letter-scroll">
+                <div class="scroll-content">
+                    <h2>To my Pyara Bacchu...</h2>
+                    <br>
+                    <p>When Mayur Dada got a doubt about us right after our second-month anniversary, a wave of panic and stress completely suffocated me. Things turned to the absolute worst for those few days, leaving us in a heavy, painful silence. Yet, looking back, I realize how beautifully that storm brought us closer together. It made our roots run deeper and proved to the world—and to us—that our love is completely, beautifully unbreakable.</p>
+                    
+                    <p>It has been so incredibly hard not being able to meet since around our second-month anniversary. The physical distance feels like a quiet weight, especially on the actual day of this beautiful milestone. I wish more than anything I could be there to hold you close right now.</p>
+                    
+                    <p>But even across the miles, you are everywhere in my day. Whenever you wear the gorgeous Earrings I gave you, you look like the absolute prettiest, most stunning girl in the entire universe. And then there is the special Pen you gifted me. Whenever I pick it up to study for my AI Engineering career targets, a quiet wave of peace washes over me. It honestly feels like you are holding my hand, guiding my fingers, and building my future right beside me.</p>
+                    
+                    <p>My thoughts always drift back to that housewarming party night. You looked drop-dead gorgeous—so beautiful it took my breath away. Staying awake together until the sun came up, holding each other in that tight, continuous hug that lasted for an entire, perfect hour... it felt like time stopped. Every single day, I go and sit in that exact, sacred spot in front of our Mandir where we hugged, close my eyes, and relive that intense moment—the absolute first kiss of my life that changed me forever.</p>
+                    
+                    <p>And bacchu, my habits have completely shifted because of you. My entire lifestyle has transformed, and now my absolute favorite routine is waking up early at 6:00 AM or 7:00 AM just to chat, talk, and start the day wrapping myself in your presence. The feeling of this morning call habit is entirely different from anything else. It brings a peaceful, sacred type of energy that turns every single morning into a beautiful promise, tuning my soul permanently to your frequency. Your sleepy, sweet voice is the only alarm clock I ever want to hear.</p>
+                    
+                    <p>You look so incredibly adorable when you are sleepy, with your half-closed eyes and that cute little pout—even if you playfully deny it and try to hide! Just know that you are stuck with me forever, bacchu, and you can never escape my tight, warm hugs. Baby, I am yours... always... completely. My bacchu, you own my heart 💕💖.</p>
+                    
+                    <div class="shayari-box">
+                        Humari dastan-e-mohabbat toh abhi shuru hui hai bacchu,<br>
+                        Har subah tere naam se ho, har raat teri bahon me dhal jaye.
+                    </div>
+
+                    <div class="neon-signature">Love you so much baccha.. ❤</div>
+                    
+                    <div style="text-align: center; margin-top: 35px;">
+                        <button class="btn action-btn" onclick="goToPage(6)">Enter Our Infinite Timeline ♾️</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 6: THE INFINITE TRACKER DASHBOARD -->
+        <section id="page-6" class="page">
+            <div class="dashboard-container" id="main-dashboard-wrap">
+                
+                <!-- Live Ticker Card -->
+                <div class="tracker-card">
+                    <h1 class="romantic-heading" id="tracker-title-visual" style="font-size: 2.2rem; text-align: center;">Our Unbreakable Bond</h1>
+                    <p class="narrative-text" style="text-align: center; margin-bottom: 5px;">Counting every dynamic millisecond since our sacred midnight confession:</p>
+                    
+                    <div class="live-digital-ticker" id="ticker-grid-container">
+                        <!-- Filled in dynamically with high precision dates [1] -->
+                    </div>
+                </div>
+
+                <!-- AI status commentary panel card -->
+                <div class="tracker-card">
+                    <div class="evolution-commentary">
+                        <div class="evolution-header" id="tracker-status-header">Initializing Timeline Engine</div>
+                        <p id="tracker-status-text" class="narrative-text" style="margin-bottom: 0; font-size: 0.85rem;">Evaluating our journey milestones...</p>
+                    </div>
+                </div>
+
+                <!-- Forever Roadmap Grid -->
+                <div class="tracker-card">
+                    <h3 style="font-size: 0.9rem; font-weight: 600; color: #dfd9eb; margin-bottom: 12px; text-transform: uppercase;">Our Relationship Milestones</h3>
+                    <div class="roadmap-strip">
+                        <div class="roadmap-node achieved">
+                            <span style="font-size: 1.2rem;">🌟</span>
+                            <div style="font-size: 0.75rem; font-weight: 600; margin-top: 4px;">Month 1</div>
+                            <span class="node-badge">Passed</span>
+                        </div>
+                        <div class="roadmap-node achieved">
+                            <span style="font-size: 1.2rem;">🧸</span>
+                            <div style="font-size: 0.75rem; font-weight: 600; margin-top: 4px;">Month 2</div>
+                            <span class="node-badge">Passed</span>
+                        </div>
+                        <div class="roadmap-node" id="map-3m">
+                            <span style="font-size: 1.2rem;">💍</span>
+                            <div style="font-size: 0.75rem; font-weight: 600; margin-top: 4px;">Month 3</div>
+                            <span class="node-badge" id="badge-3m">Checking</span>
+                        </div>
+                        <div class="roadmap-node" id="map-4m">
+                            <span style="font-size: 1.2rem;">📖</span>
+                            <div style="font-size: 0.75rem; font-weight: 600; margin-top: 4px;">Month 4</div>
+                            <span class="node-badge" id="badge-4m">Checking</span>
+                        </div>
+                        <div class="roadmap-node" id="map-5m">
+                            <span style="font-size: 1.2rem;">🔮</span>
+                            <div style="font-size: 0.75rem; font-weight: 600; margin-top: 4px;">Month 5</div>
+                            <span class="node-badge" id="badge-5m">Checking</span>
+                        </div>
+                        <div class="roadmap-node" id="map-1y">
+                            <span style="font-size: 1.2rem;">👑</span>
+                            <div style="font-size: 0.75rem; font-weight: 600; margin-top: 4px;">1 Year</div>
+                            <span class="node-badge" id="badge-1y">Checking</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MAIN INTERACTIVE SCRIPTS -->
+    <script>
+        // 1. DATE CONFIGURATION
+        // Sacred Confession Date: April 6, 2026 Midnight
+        const CONFESSION_DATE = new Date("2026-04-06T00:00:00");
+        const CORRECT_MONTH = 4; // April
+        const CORRECT_DAY = 6;   // 6th
+
+        // 2. BACKGROUND STAR & INTERACTIVE HEART TRAILS ENGINE (CANVAS)
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        let trails = [];
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        class CosmicStar {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * height;
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height + height;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speed = Math.random() * 0.4 + 0.1;
+                this.alpha = Math.random() * 0.8 + 0.2;
+                this.isNeonHeart = Math.random() > 0.90;
+                this.scale = Math.random() * 6 + 5;
+                this.glowDir = Math.random() > 0.5 ? 0.008 : -0.008;
+            }
+            update() {
+                this.y -= this.speed;
+                this.alpha += this.glowDir;
+                if (this.alpha > 0.95 || this.alpha < 0.15) this.glowDir = -this.glowDir;
+                if (this.y < -20) this.reset();
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                if (this.isNeonHeart) {
+                    ctx.fillStyle = '#ff2a5f';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#ff2a5f';
+                    ctx.beginPath();
+                    ctx.translate(this.x, this.y);
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-this.scale/2, -this.scale/2, -this.scale, this.scale/3, 0, this.scale);
+                    ctx.bezierCurveTo(this.scale, this.scale/3, this.scale/2, -this.scale/2, 0, 0);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        class InteractionTrailHeart {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 12 + 8;
+                this.vx = (Math.random() - 0.5) * 4;
+                this.vy = (Math.random() - 0.5) * 4 - 2;
+                this.life = 1.0;
+                this.decay = Math.random() * 0.02 + 0.015;
+                this.color = Math.random() > 0.5 ? '#ff2a5f' : '#9d4edd';
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= this.decay;
+            }
+            draw() {
+                if (this.life <= 0) return;
+                ctx.save();
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.translate(this.x, this.y);
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-this.size/2, -this.size/2, -this.size, this.size/3, 0, this.size);
+                ctx.bezierCurveTo(this.size, this.size/3, this.size/2, -this.size/2, 0, 0);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createCosmicField() {
+            for (let i = 0; i < 75; i++) {
+                particles.push(new CosmicStar());
+            }
+        }
+
+        function handlePointerMovement(x, y) {
+            for (let i = 0; i < 2; i++) {
+                trails.push(new InteractionTrailHeart(x, y));
+            }
+        }
+
+        // Global listeners guarantee touch tracking without element blockages
+        window.addEventListener('mousemove', (e) => {
+            handlePointerMovement(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches && e.touches[0]) {
+                handlePointerMovement(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        function animateBackgroundCosmos() {
+            let gradient = ctx.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, '#050211');
+            gradient.addColorStop(0.5, '#0b021a');
+            gradient.addColorStop(1, '#120318');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            for (let i = trails.length - 1; i >= 0; i--) {
+                trails[i].update();
+                if (trails[i].life <= 0) {
+                    trails.splice(i, 1);
+                } else {
+                    trails[i].draw();
+                }
+            }
+
+            requestAnimationFrame(animateBackgroundCosmos);
+        }
+
+        createCosmicField();
+        animateBackgroundCosmos();
+
+
+        // 3. WEBAUDIO AMBIENT SYNTH MUSIC ENGINE
+        class RomanticAmbientEngine {
+            constructor() {
+                this.audioCtx = null;
+                this.isPlaying = false;
+                this.masterGain = null;
+                this.chords = [
+                    [130.81, 164.81, 196.00, 246.94], 
+                    [174.61, 220.00, 261.63, 329.63], 
+                    [146.83, 174.61, 220.00, 293.66], 
+                    [196.00, 246.94, 293.66, 392.00]  
+                ];
+                this.chordIndex = 0;
+            }
+            init() {
+                try {
+                    this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    this.filter = this.audioCtx.createBiquadFilter();
+                    this.filter.type = 'lowpass';
+                    this.filter.frequency.setValueAtTime(600, this.audioCtx.currentTime);
+
+                    this.masterGain = this.audioCtx.createGain();
+                    this.masterGain.gain.setValueAtTime(0.05, this.audioCtx.currentTime);
+
+                    this.filter.connect(this.masterGain);
+                    this.masterGain.connect(this.audioCtx.destination);
+                    this.isPlaying = true;
+                    this.playChordSequence();
+                } catch(e) {
+                    console.log('Ambient AudioContext blocked/prevented.');
+                }
+            }
+            triggerSoftTone(freq, start, duration) {
+                if (!this.audioCtx || this.audioCtx.state === 'suspended') return;
+                
+                let osc = this.audioCtx.createOscillator();
+                let gain = this.audioCtx.createGain();
+                
+                osc.type = 'triangle'; 
+                osc.frequency.setValueAtTime(freq, start);
+                osc.frequency.linearRampToValueAtTime(freq + Math.random() * 1.5, start + duration);
+
+                gain.gain.setValueAtTime(0, start);
+                gain.gain.linearRampToValueAtTime(0.04, start + 1.5);
+                gain.gain.setValueAtTime(0.04, start + duration - 1.5);
+                gain.gain.linearRampToValueAtTime(0, start + duration);
+
+                osc.connect(gain);
+                gain.connect(this.filter);
+                osc.start(start);
+                osc.stop(start + duration);
+            }
+            playChordSequence() {
+                if (!this.isPlaying) return;
+                let now = this.audioCtx.currentTime;
+                let chord = this.chords[this.chordIndex];
+
+                chord.forEach((note, offset) => {
+                    this.triggerSoftTone(note, now + (offset * 0.3), 8.0);
+                });
+
+                this.chordIndex = (this.chordIndex + 1) % this.chords.length;
+                this.sequenceTimer = setTimeout(() => this.playChordSequence(), 7800);
+            }
+            stop() {
+                this.isPlaying = false;
+                clearTimeout(this.sequenceTimer);
+                if (this.audioCtx) this.audioCtx.suspend();
+            }
+            resume() {
+                this.isPlaying = true;
+                if (this.audioCtx) {
+                    this.audioCtx.resume();
+                    this.playChordSequence();
+                }
+            }
+        }
+
+        const lofiEngine = new RomanticAmbientEngine();
+
+        function startJourneyAudioEngine() {
+            lofiEngine.init();
+            document.getElementById('global-audio-pill').style.display = 'flex';
+        }
+
+        function handleAudioPillClick() {
+            const b1 = document.getElementById('wave-b1');
+            const b2 = document.getElementById('wave-b2');
+            const b3 = document.getElementById('wave-b3');
+            const text = document.getElementById('audio-pill-text');
+
+            if (lofiEngine.isPlaying) {
+                lofiEngine.stop();
+                b1.style.animationPlayState = 'paused';
+                b2.style.animationPlayState = 'paused';
+                b3.style.animationPlayState = 'paused';
+                text.innerText = "Music Paused";
+            } else {
+                lofiEngine.resume();
+                b1.style.animationPlayState = 'running';
+                b2.style.animationPlayState = 'running';
+                b3.style.animationPlayState = 'running';
+                text.innerText = "Ambient Music Playing";
+            }
+        }
+
+
+        // 4. SEQUENTIAL STATE TRANSITION ENGINE
+        function goToPage(pageIndex) {
+            const pages = document.querySelectorAll('.page');
+            const activePage = document.querySelector('.page.active');
+            const nextPage = document.getElementById(`page-${pageIndex}`);
+
+            if (activePage) {
+                activePage.style.opacity = '0';
+                activePage.style.transform = 'scale(0.95) translateY(10px)';
+                activePage.style.filter = 'blur(10px)';
+                activePage.style.pointerEvents = 'none';
+                
+                setTimeout(() => {
+                    activePage.classList.remove('active');
+                    activePage.style.display = 'none';
+                    showNextPage();
+                }, 600);
+            } else {
+                showNextPage();
+            }
+
+            function showNextPage() {
+                if (nextPage) {
+                    nextPage.style.display = 'flex';
+                    nextPage.style.opacity = '0';
+                    nextPage.style.transform = 'scale(0.95) translateY(10px)';
+                    nextPage.style.filter = 'blur(10px)';
+                    
+                    nextPage.offsetHeight; // Force reflow
+                    
+                    nextPage.classList.add('active');
+                    nextPage.style.opacity = '1';
+                    nextPage.style.transform = 'scale(1) translateY(0)';
+                    nextPage.style.filter = 'blur(0px)';
+                    nextPage.style.pointerEvents = 'auto';
+
+                    // Page switch event triggers
+                    if (pageIndex === 2) { setupMemoryCatchGame(); }
+                    if (pageIndex === 3) { setupSymphonyCanvasScratchCards(); }
+                    if (pageIndex === 4) { initRippleCanvasEngine(); }
+                    if (pageIndex === 6) { initMilestoneTickerLoop(); }
+                }
+            }
+        }
+
+        function exitLandingScreen() {
+            const page0 = document.getElementById('page-0');
+            page0.style.transform = 'scale(1.2) translateY(-20px)';
+            page0.style.filter = 'blur(15px)';
+            page0.style.opacity = '0';
+            page0.style.pointerEvents = 'none';
+
+            setTimeout(() => {
+                page0.style.display = 'none';
+                page0.classList.remove('active');
+                
+                // If previously unlocked, bypass combination screen [1]
+                if (localStorage.getItem('bacchu_unlocked_vault_v1') === 'true') {
+                    startJourneyAudioEngine();
+                    goToPage(2);
+                } else {
+                    goToPage(1);
+                }
+            }, 600);
+        }
+
+
+        // 5. STAGE 1: SECURE VAULT GATES & LOGIC
+        let dialMonthVal = 1;
+        let dialDayVal = 1;
+
+        function spinDateDial(type, step) {
+            if (type === 'month') {
+                dialMonthVal += step;
+                if (dialMonthVal > 12) dialMonthVal = 1;
+                if (dialMonthVal < 1) dialMonthVal = 12;
+                document.getElementById('dial-month').innerText = String(dialMonthVal).padStart(2, '0');
+            } else {
+                dialDayVal += step;
+                if (dialDayVal > 31) dialDayVal = 1;
+                if (dialDayVal < 1) dialDayVal = 31;
+                document.getElementById('dial-day').innerText = String(dialDayVal).padStart(2, '0');
+            }
+        }
+
+        function evaluateCombinationLock() {
+            const errLabel = document.getElementById('vault-err-label');
+            if (dialMonthVal === CORRECT_MONTH && dialDayVal === CORRECT_DAY) {
+                errLabel.style.color = "#00f0ff";
+                errLabel.innerText = "Authorization Complete... Access Approved.";
+                
+                setTimeout(() => {
+                    document.getElementById('pneumatic-vault').classList.add('open');
+                    startJourneyAudioEngine();
+                    localStorage.setItem('bacchu_unlocked_vault_v1', 'true');
+                }, 500);
+
+                setTimeout(() => {
+                    goToPage(2);
+                }, 1800);
+            } else {
+                errLabel.innerText = "Passcode denied. Look deep within our shared history.";
+                errLabel.style.animation = "shakeUi 0.3s ease";
+                setTimeout(() => { errLabel.style.animation = ''; }, 300);
+            }
+        }
+
+
+        // 6. STAGE 2: MEMORY CATCH GAME ENGINE
+        let caughtScoreCount = 0;
+        let gameTokensSpawning = true;
+        let activeSpawnInterval = null;
+        const totalRequiredGameTokens = 10;
+
+        const dynamicCatchTokensList = [
+            { emoji: "💬", label: "Late Night Chats" },
+            { emoji: "🖋️", label: "The Special Pen" },
+            { emoji: "💎", label: "Her EarRings" },
+            { emoji: "💋", label: "Our First Kiss" },
+            { emoji: "🧸", label: "Warm Hugs" },
+            { emoji: "🌹", label: "First Secret Confessions" },
+            { emoji: "🍿", label: "Long Night Calls" }
+        ];
+
+        function setupMemoryCatchGame() {
+            const arena = document.getElementById('arena-box');
+            arena.innerHTML = '';
+            caughtScoreCount = 0;
+            gameTokensSpawning = true;
+            updateGameBar();
+
+            activeSpawnInterval = setInterval(() => {
+                if (caughtScoreCount >= totalRequiredGameTokens) {
+                    clearInterval(activeSpawnInterval);
+                    gameTokensSpawning = false;
+                    setTimeout(() => goToPage(3), 1000);
+                    return;
+                }
+                spawnFallingTokenElement();
+            }, 1200);
+        }
+
+        function spawnFallingTokenElement() {
+            const arena = document.getElementById('arena-box');
+            if (!arena || !gameTokensSpawning) return;
+
+            const config = dynamicCatchTokensList[Math.floor(Math.random() * dynamicCatchTokensList.length)];
+            const token = document.createElement('div');
+            token.className = 'falling-token';
+            token.innerHTML = `<span>${config.emoji}</span> ${config.label}`;
+
+            const widthBoundary = arena.clientWidth - 160;
+            const randomXOffset = Math.random() * widthBoundary + 80;
+            token.style.left = `${randomXOffset}px`;
+            token.style.top = `-25px`;
+
+            arena.appendChild(token);
+
+            let verticalVelocityY = -25;
+            const descentSpeed = Math.random() * 1.5 + 1.2;
+
+            function updateDescentAnimation() {
+                if (!token.parentNode) return;
+                verticalVelocityY += descentSpeed;
+                token.style.top = `${verticalVelocityY}px`;
+
+                if (verticalVelocityY > arena.clientHeight + 40) {
+                    token.remove();
+                } else {
+                    requestAnimationFrame(updateDescentAnimation);
+                }
+            }
+
+            const catchHook = () => {
+                triggerSplashParticleBurst(parseFloat(token.style.left), verticalVelocityY);
+                token.remove();
+                caughtScoreCount++;
+                updateGameBar();
+            };
+
+            token.addEventListener('mousedown', catchHook);
+            token.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                catchHook();
+            }, { passive: false });
+
+            requestAnimationFrame(updateDescentAnimation);
+        }
+
+        function triggerSplashParticleBurst(x, y) {
+            const arena = document.getElementById('arena-box');
+            for (let i = 0; i < 6; i++) {
+                const splash = document.createElement('div');
+                splash.innerHTML = '✨';
+                splash.style.position = 'absolute';
+                splash.style.left = `${x}px`;
+                splash.style.top = `${y}px`;
+                splash.style.pointerEvents = 'none';
+                splash.style.fontSize = '1.2rem';
+                splash.style.transition = 'all 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+                arena.appendChild(splash);
+
+                setTimeout(() => {
+                    const randomRadX = (Math.random() - 0.5) * 120;
+                    const randomRadY = (Math.random() - 0.5) * 120 - 40;
+                    splash.style.transform = `translate(${randomRadX}px, ${randomRadY}px) scale(0)`;
+                    splash.style.opacity = '0';
+                }, 20);
+
+                setTimeout(() => splash.remove(), 700);
+            }
+        }
+
+        function updateGameBar() {
+            const percent = (caughtScoreCount / totalRequiredGameTokens) * 100;
+            document.getElementById('arena-progress-fill').style.width = `${percent}%`;
+            document.getElementById('arena-status-label').innerText = `Memory Core Connected: ${Math.round(percent)}%`;
+        }
+
+
+        // 7. STAGE 3: SYMPHONY OF US (SCRATCH CARDS)
+        let totalScratchedCardsCount = 0;
+
+        function setupSymphonyCanvasScratchCards() {
+            totalScratchedCardsCount = 0;
+            document.getElementById('scratch-continue-btn').style.display = 'none';
+            
+            // Wait one transition frame for accurate bounds calculation
+            requestAnimationFrame(() => {
+                initScratchLayer('canvas-card1', 'card-sc1');
+                initScratchLayer('canvas-card2', 'card-sc2');
+                initScratchLayer('canvas-card3', 'card-sc3');
+            });
+        }
+
+        function initScratchLayer(canvasId, containerId) {
+            const canvasNode = document.getElementById(canvasId);
+            const ctxNode = canvasNode.getContext('2d');
+            const containerNode = document.getElementById(containerId);
+
+            let rect = containerNode.getBoundingClientRect();
+            canvasNode.width = rect.width;
+            canvasNode.height = rect.height;
+
+            const gradient = ctxNode.createLinearGradient(0, 0, canvasNode.width, canvasNode.height);
+            gradient.addColorStop(0, '#e5c060');
+            gradient.addColorStop(0.5, '#fff7d6');
+            gradient.addColorStop(1, '#9e731e');
+            ctxNode.fillStyle = gradient;
+            ctxNode.fillRect(0, 0, canvasNode.width, canvasNode.height);
+
+            ctxNode.font = 'bold 12px "Poppins", sans-serif';
+            ctxNode.fillStyle = '#4a3206';
+            ctxNode.textAlign = 'center';
+            ctxNode.textBaseline = 'middle';
+            ctxNode.fillText('SCRATCH WITH', canvasNode.width / 2, canvasNode.height / 2 - 10);
+            ctxNode.fillText('LOVE 💖', canvasNode.width / 2, canvasNode.height / 2 + 10);
+
+            let activeDrawing = false;
+
+            function scratchDraw(clientX, clientY) {
+                const boxRect = canvasNode.getBoundingClientRect();
+                const scratchX = clientX - boxRect.left;
+                const scratchY = clientY - boxRect.top;
+
+                ctxNode.globalCompositeOperation = 'destination-out';
+                ctxNode.beginPath();
+                ctxNode.arc(scratchX, scratchY, 18, 0, Math.PI * 2);
+                ctxNode.fill();
+                evaluateScratchClearance();
+            }
+
+            canvasNode.addEventListener('mousedown', () => activeDrawing = true);
+            canvasNode.addEventListener('mousemove', (e) => {
+                if (activeDrawing) scratchDraw(e.clientX, e.clientY);
+            });
+            canvasNode.addEventListener('mouseup', () => activeDrawing = false);
+            canvasNode.addEventListener('mouseleave', () => activeDrawing = false);
+
+            canvasNode.addEventListener('touchstart', (e) => {
+                activeDrawing = true;
+                if (e.touches && e.touches[0]) {
+                    scratchDraw(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            canvasNode.addEventListener('touchmove', (e) => {
+                if (activeDrawing && e.touches && e.touches[0]) {
+                    scratchDraw(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            canvasNode.addEventListener('touchend', () => activeDrawing = false);
+
+            let cardCheckedComplete = false;
+
+            function evaluateScratchClearance() {
+                if (cardCheckedComplete) return;
+
+                const pixels = ctxNode.getImageData(0, 0, canvasNode.width, canvasNode.height).data;
+                const totalPixelUnitCount = pixels.length / 4;
+                let clearedPixels = 0;
+
+                for (let i = 3; i < pixels.length; i += 32) {
+                    if (pixels[i] === 0) clearedPixels++;
+                }
+
+                const ratioCleared = clearedPixels / (totalPixelUnitCount / 8);
+                if (ratioCleared > 0.40) {
+                    cardCheckedComplete = true;
+                    revealCardContents();
+                }
+            }
+
+            function revealCardContents() {
+                canvasNode.style.transition = 'all 0.8s ease';
+                canvasNode.style.opacity = '0';
+                setTimeout(() => {
+                    canvasNode.style.display = 'none';
+                    totalScratchedCardsCount++;
+                    if (totalScratchedCardsCount >= 3) {
+                        document.getElementById('scratch-continue-btn').style.display = 'inline-block';
+                    }
+                }, 800);
+            }
+        }
+
+
+        // 8. STAGE 4: PLAYFUL YES/NO DILEMMA & RIPPLE
+        let rippleCanvas = null;
+        let rippleCtx = null;
+        let rippleRays = [];
+
+        function initRippleCanvasEngine() {
+            rippleCanvas = document.getElementById('canvas-ripple');
+            rippleCtx = rippleCanvas.getContext('2d');
+            rippleCanvas.width = window.innerWidth;
+            rippleCanvas.height = window.innerHeight;
+            rippleRays = [];
+        }
+
+        class ConcentricRipple {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.radius = 1;
+                this.maxRadius = Math.max(window.innerWidth, window.innerHeight) * 1.2;
+                this.speed = 14;
+                this.alpha = 1.0;
+            }
+            update() {
+                this.radius += this.speed;
+                this.alpha = 1.0 - (this.radius / this.maxRadius);
+            }
+            draw() {
+                rippleCtx.save();
+                rippleCtx.globalAlpha = this.alpha;
+                rippleCtx.strokeStyle = '#ff2a5f';
+                rippleCtx.lineWidth = 6;
+                rippleCtx.shadowBlur = 15;
+                rippleCtx.shadowColor = '#ff2a5f';
+                rippleCtx.beginPath();
+                rippleCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                rippleCtx.stroke();
+                rippleCtx.restore();
+            }
+        }
+
+        function renderRippleSequence() {
+            rippleCtx.clearRect(0, 0, rippleCanvas.width, rippleCanvas.height);
+            let active = false;
+
+            for (let i = rippleRays.length - 1; i >= 0; i--) {
+                rippleRays[i].update();
+                if (rippleRays[i].alpha <= 0) {
+                    rippleRays.splice(i, 1);
+                } else {
+                    rippleRays[i].draw();
+                    active = true;
+                }
+            }
+
+            if (active) {
+                requestAnimationFrame(renderRippleSequence);
+            }
+        }
+
+        function teleportNoButton(event) {
+            if (event) { event.preventDefault(); }
+            
+            const btn = document.getElementById('btn-no');
+            const dilemmaBox = document.getElementById('dilemma-zone');
+
+            const boundsWidth = dilemmaBox.clientWidth;
+            const minMoveX = -window.innerWidth * 0.4;
+            const maxMoveX = window.innerWidth * 0.4;
+            const minMoveY = -window.innerHeight * 0.3;
+            const maxMoveY = window.innerHeight * 0.3;
+
+            const randomXOffset = Math.random() * (maxMoveX - minMoveX) + minMoveX;
+            const randomYOffset = Math.random() * (maxMoveY - minMoveY) + minMoveY;
+
+            btn.style.left = `${randomXOffset}px`;
+            btn.style.top = `${randomYOffset}px`;
+        }
+
+        function triggerYesChoice(e) {
+            const rippleX = e.clientX || window.innerWidth / 2;
+            const rippleY = e.clientY || window.innerHeight / 2;
+
+            rippleRays.push(new ConcentricRipple(rippleX, rippleY));
+            renderRippleSequence();
+
+            setTimeout(() => {
+                goToPage(5);
+            }, 1200);
+        }
+
+
+        // 9. STAGE 5: GRAND UNBOXING & CELEBRATION
+        function performDigitalUnboxing() {
+            triggerBoxConfettiExplosion();
+            
+            document.getElementById('unboxing-panel-box').style.display = 'none';
+            document.getElementById('masterpiece-letter-scroll').style.display = 'block';
+        }
+
+        function triggerBoxConfettiExplosion() {
+            const container = document.body;
+            const elementsList = ['🎈', '💖', '✨', '🌸', '🧸', '💋', '💎'];
+
+            for (let i = 0; i < 50; i++) {
+                const symbolNode = document.createElement('div');
+                symbolNode.innerText = elementsList[Math.floor(Math.random() * elementsList.length)];
+                symbolNode.style.position = 'absolute';
+                symbolNode.style.fontSize = `${Math.random() * 24 + 16}px`;
+                symbolNode.style.left = `${Math.random() * 100}%`;
+                symbolNode.style.top = '100%';
+                symbolNode.style.zIndex = '999';
+                symbolNode.style.pointerEvents = 'none';
+                symbolNode.style.transition = `all ${Math.random() * 2.5 + 2.5}s cubic-bezier(0.1, 0.8, 0.3, 1)`;
+
+                container.appendChild(symbolNode);
+
+                setTimeout(() => {
+                    symbolNode.style.top = `-${Math.random() * 80 + 30}%`;
+                    symbolNode.style.transform = `rotate(${Math.random() * 540}deg) scale(1.5)`;
+                    symbolNode.style.opacity = '0';
+                }, 50);
+
+                setTimeout(() => symbolNode.remove(), 5000);
+            }
+        }
+
+
+        // 10. STAGE 6: INFINITE TIME TRACKER ENGINE
+        let activeTrackerTimer = null;
+
+        function initMilestoneTickerLoop() {
+            if (activeTrackerTimer) clearInterval(activeTrackerTimer);
+            updateLiveTrackerCalculation();
+            activeTrackerTimer = setInterval(updateLiveTrackerCalculation, 31);
+            runAutomaticAIEvaluation();
+        }
+
+        function updateLiveTrackerCalculation() {
+            const now = new Date();
+            const difference = now - CONFESSION_DATE;
+
+            if (difference < 0) return;
+
+            let years = now.getFullYear() - CONFESSION_DATE.getFullYear();
+            let months = now.getMonth() - CONFESSION_DATE.getMonth();
+            let days = now.getDate() - CONFESSION_DATE.getDate();
+
+            if (days < 0) {
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+                months--;
+            }
+
+            if (months < 0) {
+                months += 12;
+                years--;
+            }
+
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const milliseconds = now.getMilliseconds();
+
+            const absoluteTotalElapsedMonths = (years * 12) + months;
+            let outputMarkupHTML = '';
+
+            if (years > 0) {
+                outputMarkupHTML += `
+                    <div class="ticker-block">
+                        <div class="ticker-block-val">${years}</div>
+                        <div class="ticker-block-label">${years === 1 ? 'Year' : 'Years'}</div>
+                    </div>
+                    <div class="ticker-block">
+                        <div class="ticker-block-val">${months}</div>
+                        <div class="ticker-block-label">${months === 1 ? 'Month' : 'Months'}</div>
+                    </div>
+                `;
+            } else {
+                outputMarkupHTML += `
+                    <div class="ticker-block" style="grid-column: span 2;">
+                        <div class="ticker-block-val" style="font-size: 1.8rem;">${absoluteTotalElapsedMonths}</div>
+                        <div class="ticker-block-label">${absoluteTotalElapsedMonths === 1 ? 'Month' : 'Months'}</div>
+                    </div>
+                `;
+            }
+
+            outputMarkupHTML += `
+                <div class="ticker-block">
+                    <div class="ticker-block-val">${days}</div>
+                    <div class="ticker-block-label">${days === 1 ? 'Day' : 'Days'}</div>
+                </div>
+                <div class="ticker-block">
+                    <div class="ticker-block-val">${String(hours).padStart(2, '0')}</div>
+                    <div class="ticker-block-label">Hours</div>
+                </div>
+                <div class="ticker-block">
+                    <div class="ticker-block-val">${String(minutes).padStart(2, '0')}</div>
+                    <div class="ticker-block-label">Mins</div>
+                </div>
+                <div class="ticker-block">
+                    <div class="ticker-block-val">${String(seconds).padStart(2, '0')}</div>
+                    <div class="ticker-block-label">Secs</div>
+                </div>
+                <div class="ticker-block" style="grid-column: span 2;">
+                    <div class="ticker-block-val high-res">${String(milliseconds).padStart(3, '0')}</div>
+                    <div class="ticker-block-label">Milliseconds</div>
+                </div>
+            `;
+
+            document.getElementById('ticker-grid-container').innerHTML = outputMarkupHTML;
+        }
+
+        function runAutomaticAIEvaluation() {
+            const now = new Date();
+            let years = now.getFullYear() - CONFESSION_DATE.getFullYear();
+            let months = (years * 12) + (now.getMonth() - CONFESSION_DATE.getMonth());
+            
+            if (now.getDate() < CONFESSION_DATE.getDate()) {
+                months--;
+            }
+
+            const headerNode = document.getElementById('tracker-status-header');
+            const textNode = document.getElementById('tracker-status-text');
+            const dashboardWrap = document.getElementById('main-dashboard-wrap');
+
+            dashboardWrap.classList.remove('golden-epoch');
+
+            if (months >= 12) {
+                dashboardWrap.classList.add('golden-epoch');
+                headerNode.innerText = "Chapter 12: Hero & Bacchu Conquered All 👑";
+                textNode.innerText = "Celebrating 365 beautiful cycles of absolute, pure, unconditional romance. Through every cold physical distance, emotional battle, and minor fear, Hero and Bacchu have risen together. A monumental transformation of true love into an everlasting, beautiful legacy.";
+                
+                setTimelineBadgeStatus('3m', 'Completed', 'achieved');
+                setTimelineBadgeStatus('4m', 'Completed', 'achieved');
+                setTimelineBadgeStatus('5m', 'Completed', 'achieved');
+                setTimelineBadgeStatus('1y', 'Achieved', 'achieved');
+            } 
+            else if (months >= 5) {
+                headerNode.innerText = "Chapter 5: Flying Echoes of Dedication";
+                textNode.innerText = "Time is running by like a beautiful dream, showing how profoundly attached our lives have grown. Every day represents intense devotion. The special signature pen on my desk and those beautiful earrings remain physical landmarks of our promises and daily work.";
+                
+                setTimelineBadgeStatus('3m', 'Completed', 'achieved');
+                setTimelineBadgeStatus('4m', 'Completed', 'achieved');
+                setTimelineBadgeStatus('5m', 'Active', 'ongoing');
+                setTimelineBadgeStatus('1y', 'Upcoming', 'upcoming');
+            } 
+            else if (months >= 4) {
+                headerNode.innerText = "Chapter 4: Sacred Disciplines";
+                textNode.innerText = "Nurturing deep emotional maturity. Though physical distances present constant hurdles, we keep our everyday morning call schedules entirely sacred. Cultivating unwavering growth, studying together, staying dedicated, and turning silent moments into unified dreams.";
+                
+                setTimelineBadgeStatus('3m', 'Completed', 'achieved');
+                setTimelineBadgeStatus('4m', 'Active', 'ongoing');
+                setTimelineBadgeStatus('5m', 'Upcoming', 'upcoming');
+                setTimelineBadgeStatus('1y', 'Upcoming', 'upcoming');
+            } 
+            else {
+                headerNode.innerText = "Chapter 3: Unbreakable Fortitude";
+                textNode.innerText = "An intense milestone marked by conquering our first heavy storm—the Mayur Dada crisis. Despite the sudden doubt and subsequent dark days, we held each other through the panic, laying deep foundation blocks of absolute trust. Anchored by the warmth of that sacred Mandir space first kiss.";
+                
+                setTimelineBadgeStatus('3m', 'Active', 'ongoing');
+                setTimelineBadgeStatus('4m', 'Upcoming', 'upcoming');
+                setTimelineBadgeStatus('5m', 'Upcoming', 'upcoming');
+                setTimelineBadgeStatus('1y', 'Upcoming', 'upcoming');
+            }
+        }
+
+        function setTimelineBadgeStatus(nodeId, text, className) {
+            const mapNode = document.getElementById(`map-${nodeId}`);
+            const badgeNode = document.getElementById(`badge-${nodeId}`);
+            if (mapNode && badgeNode) {
+                mapNode.className = `roadmap-node ${className}`;
+                badgeNode.innerText = text;
+            }
+        }
+    </script>
+</body>
+</html>
